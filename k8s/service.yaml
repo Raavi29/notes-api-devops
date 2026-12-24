@@ -1,0 +1,12 @@
+# Exposes the Deployment's pods behind one stable address inside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: notes-api
+spec:
+  type: LoadBalancer      # use NodePort on a local cluster like minikube
+  selector:
+    app: notes-api        # routes to pods with this label
+  ports:
+    - port: 80            # the service port
+      targetPort: 5000    # the container port
