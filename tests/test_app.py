@@ -1,4 +1,4 @@
-"""Tests for the Flask app (run in CI). python -m pytest devops/tests -q"""
+"""Tests for the Flask app (run in CI). python -m pytest tests -q"""
 import os
 import sys
 

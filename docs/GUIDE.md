@@ -1,5 +1,8 @@
 # DevOps — study guide
 
+The longer study notes for this project. Commands run from the top folder of the repo.
+
+
 DevOps is about getting code from your laptop to a running server reliably and
 repeatably. This folder takes one small app (a Flask "notes" API) and shows the
 whole journey with **real, reviewable artifacts** for each topic in the course.
@@ -9,7 +12,7 @@ repo can't run, so those are provided as correct config you apply on your own
 machine. The app itself, the tests, and the Bash/Python scripts **do run here**.
 
 ```
-devops/
+./
 ├── app/            # the Flask app we deploy (+ requirements.txt)
 ├── tests/          # pytest tests (run in CI)        ← runs here ✓
 ├── Dockerfile      # containerize the app
@@ -24,13 +27,13 @@ devops/
 ## Run what runs here
 
 ```bash
-python -m pytest devops/tests -q         # 3 app tests
-python devops/scripts/log_report.py      # parse a sample access log
-bash devops/scripts/health_check.sh      # poll /health (start the app first)
+python -m pytest tests -q         # 3 app tests
+python scripts/log_report.py      # parse a sample access log
+bash scripts/health_check.sh      # poll /health (start the app first)
 
 # the app locally:
-pip install -r devops/app/requirements.txt
-python devops/app/app.py                 # http://localhost:5000/health
+pip install -r app/requirements.txt
+python app/app.py                 # http://localhost:5000/health
 ```
 
 ## The 9 topics, mapped to files
@@ -45,12 +48,12 @@ python devops/app/app.py                 # http://localhost:5000/health
    a `.gitignore`. In practice: `git switch -c feature`, commit small, open a PR.
 5. **Docker** — `Dockerfile` builds a small image (deps cached in their own
    layer, `gunicorn` as the server, `EXPOSE 5000`). Build + run:
-   `docker build -t notes-api devops/ && docker run -p 5000:5000 notes-api`.
+   `docker build -t notes-api ./ && docker run -p 5000:5000 notes-api`.
 6. **AWS** — `terraform/main.tf` creates a `t2.micro` (free-tier) EC2 instance
    and a security group. You could also deploy the image to ECS/EKS.
 7. **Kubernetes** — `k8s/deployment.yaml` runs 2 replicas with **readiness/
    liveness probes** hitting `/health`; `service.yaml` gives them one address.
-   `kubectl apply -f devops/k8s/`.
+   `kubectl apply -f k8s/`.
 8. **Terraform** — infrastructure as code: `terraform init / plan / apply /
    destroy`. The server is described in a file, so it's reproducible and you can
    tear it down to stop paying.
@@ -73,10 +76,9 @@ python devops/app/app.py                 # http://localhost:5000/health
           health check confirms it's live  ◀─ scripts/health_check.sh
 ```
 
-## Why `ci-cd/ci.yml` isn't in `.github/workflows/`
+## Switching the pipeline on
 
-A workflow placed in `.github/workflows/` runs automatically on every push. This
-is a study repo with many projects, so the pipeline lives in `ci-cd/` as an
-example you copy when you want it — it won't fire unexpectedly on the whole repo.
+GitHub only runs workflows that live in `.github/workflows/`. The file sits in `ci-cd/`
+as an example, so it does nothing until you copy it there.
 
 Nothing here deploys to real infrastructure; no cloud credentials are included.
